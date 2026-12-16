@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import hashlib
+import gzip
 import json
 import re
 import shutil
 import subprocess
 import tempfile
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -76,8 +78,32 @@ def init_docs(db):
 
 
 def _pages(path):
-    if not shutil.which("pdftotext"):
-        raise ValueError("PDF processing requires Poppler (pdftotext and pdfinfo).")
+    if not (shutil.which("pdftotext") and shutil.which("pdfinfo")):
+        try:
+            from pypdf import PdfReader
+        except ImportError as exc:
+            raise ValueError("PDF processing requires Poppler or the pypdf package.") from exc
+        try:
+            reader=PdfReader(str(path),strict=False)
+            if not 1<=len(reader.pages)<=300:
+                raise ValueError("Use a PDF with 1–300 pages.")
+            pages=[]
+            total=0
+            for page in reader.pages:
+                value=page.extract_text(extraction_mode="layout") or ""
+                # pypdf sometimes joins a numbered item to its first word.
+                value=re.sub(r"(?m)^(\s*\d{1,3}\.)(?=\S)",r"\1 ",value)
+                total+=len(value.encode("utf-8"))
+                if total>8*1024*1024:
+                    raise ValueError("PDF text exceeds the ingestion limit.")
+                pages.append(value)
+        except ValueError:
+            raise
+        except Exception as exc:
+            raise ValueError("Could not read this PDF. Check that it opens and is unlocked.") from exc
+        if not any(p.strip() for p in pages):
+            raise ValueError("This PDF needs OCR. Upload a searchable copy.")
+        return pages
     def run(args, timeout=30):
         try:
             p = subprocess.run(args, capture_output=True, timeout=timeout, check=True)
@@ -297,7 +323,22 @@ def seed_docs(db):
         if db.execute("SELECT 1 FROM documents WHERE sha256=?",(digest,)).fetchone(): continue
         # Only the supplied specimens get curated tags and official keys.
         if digest!=SOURCE_SHA256.get(file.name): raise ValueError("Bundled source PDF checksum mismatch.")
-        _add(db,file.name,kind,year,raw,_pages(file),file.name)
+        cached=_builtin_pages().get(file.name)
+        if cached is None:
+            pages=_pages(file)
+        elif cached.get("sha256")==digest and isinstance(cached.get("pages"),list):
+            pages=cached["pages"]
+        else:
+            raise ValueError("Bundled extraction cache checksum mismatch.")
+        _add(db,file.name,kind,year,raw,pages,file.name)
+
+
+@lru_cache(maxsize=1)
+def _builtin_pages():
+    path=SOURCES/"extracted_pages.json.gz"
+    if not path.is_file(): return {}
+    with gzip.open(path,"rt",encoding="utf-8") as stream:
+        return json.load(stream)
 
 
 def upload_doc(db,name,kind,year,raw):

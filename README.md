@@ -38,3 +38,5 @@ The browser calls a same-origin Python WSGI REST API. The API creates a private 
 ## Hosting
 
 The included Dockerfile and Render Blueprint package the same application with Poppler, Tesseract and a persistent disk. On Render, origin checks use the automatically provided `RENDER_EXTERNAL_URL`; set `STUDIO_ORIGIN` to the exact HTTPS origin if you later use a custom domain. The Blueprint generates a private `STUDIO_INVITE` for sign-up and enables secure cookies. It uses a persistent disk on a paid service plan. Keep secrets in the provider’s environment settings. A hosted endpoint requires a connected hosting account and a source repository or build context.
+
+For a small, noncommercial pilot on Alwaysdata's Free plan, follow [the Alwaysdata deployment guide](deploy/alwaysdata/README.md). Bundled papers use a checksum-checked extraction cache, so a new account can initialize without Poppler on the host. When Poppler is unavailable, uploaded searchable PDFs use `pypdf` layout extraction and remain marked for review. OCR of scanned uploads still requires Tesseract and Poppler.
