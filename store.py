@@ -58,7 +58,7 @@ def login(db,email,password,register,remote,invite=""):
         gate=os.environ.get("STUDIO_INVITE","")
         if not gate and (os.environ.get("STUDIO_ORIGIN") or os.environ.get("RENDER_EXTERNAL_URL")):
             raise ValueError("Registration is unavailable until an invitation code is configured.")
-        if gate and not hmac.compare_digest(invite.encode(),gate.encode()): raise ValueError("A valid invitation is required.")
+        if gate and not hmac.compare_digest(invite.strip().encode(),gate.encode()): raise ValueError("Enter the invitation code shared with you.")
         if len(password)<12: raise ValueError("Choose a password of at least 12 characters.")
         uid,salt=secrets.token_hex(16),secrets.token_bytes(16)
         try: db.execute("INSERT INTO users VALUES(?,?,?,?,?)",(uid,email,salt,hash_pw(password,salt),now))
