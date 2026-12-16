@@ -37,4 +37,4 @@ The browser calls a same-origin Python WSGI REST API. The API creates a private 
 
 ## Hosting
 
-The included Dockerfile and Render Blueprint package the same application with Poppler, Tesseract and a persistent disk. Set `STUDIO_ORIGIN` to the service’s exact HTTPS origin, configure a private `STUDIO_INVITE` for sign-up, and use `STUDIO_SECURE_COOKIE=1`. The Blueprint uses a persistent disk on a paid service plan. Keep secrets in the provider’s environment settings. A hosted endpoint requires a connected hosting account and a private source repository or build context.
+The included Dockerfile and Render Blueprint package the same application with Poppler, Tesseract and a persistent disk. On Render, origin checks use the automatically provided `RENDER_EXTERNAL_URL`; set `STUDIO_ORIGIN` to the exact HTTPS origin if you later use a custom domain. The Blueprint generates a private `STUDIO_INVITE` for sign-up and enables secure cookies. It uses a persistent disk on a paid service plan. Keep secrets in the provider’s environment settings. A hosted endpoint requires a connected hosting account and a source repository or build context.

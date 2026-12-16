@@ -40,7 +40,8 @@ def cookie_header(value,age,secure):
 def check_origin(env):
     origin=env.get("HTTP_ORIGIN")
     if origin:
-        expected=os.environ.get("STUDIO_ORIGIN") or f'{env["wsgi.url_scheme"]}://{env.get("HTTP_HOST","")}'
+        expected=(os.environ.get("STUDIO_ORIGIN") or os.environ.get("RENDER_EXTERNAL_URL")
+                  or f'{env["wsgi.url_scheme"]}://{env.get("HTTP_HOST","")}')
         if origin.rstrip("/")!=expected.rstrip("/"):
             raise PermissionError("This request came from another origin.")
     if env.get("HTTP_SEC_FETCH_SITE")=="cross-site": raise PermissionError("This request came from another origin.")

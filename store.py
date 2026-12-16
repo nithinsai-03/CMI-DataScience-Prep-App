@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("STUDIO_DATA", ROOT / "runtime")).resolve()
 CURRICULUM_VERSION = 2
-DEFAULTS = dict(timezone="Asia/Kolkata", exam_date="2027-05-15", target_date="2027-04-15",
+DEFAULTS = dict(timezone="Asia/Kolkata", exam_date="2027-04-15", target_date="2027-03-31",
                 hours=1.5, daily_questions=10, weekly_hours=10, intervals=[1,3,7,14,30],
                 theme="system", reminder=True, daily_topics=1)
 
