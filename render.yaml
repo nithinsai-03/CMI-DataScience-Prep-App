@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: cmi-study-studio
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    disk:
+      name: workspace-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: STUDIO_DATA
+        value: /data
+      - key: STUDIO_SECURE_COOKIE
+        value: "1"
+      - key: STUDIO_ORIGIN
+        sync: false
+      - key: STUDIO_INVITE
+        generateValue: true
